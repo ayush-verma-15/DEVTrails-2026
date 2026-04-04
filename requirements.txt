@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+onnxruntime
+xgboost
+redis
+kafka-python
+scikit-learn
+pandas
+numpy
+pydantic
+python-multipart
+python-jose[cryptography]
+passlib[bcrypt]
+python-dotenv
