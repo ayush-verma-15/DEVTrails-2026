@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GigShield - AI Architecture Pipeline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        dark: '#050B14',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050B14;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.03) 0%, transparent 60%);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .sys-card {
+            background: rgba(16, 24, 39, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0.75rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .glow-purple { border-left: 4px solid #a855f7; box-shadow: -5px 0 20px rgba(168, 85, 247, 0.1); }
+        .glow-blue { border-left: 4px solid #3b82f6; box-shadow: -5px 0 20px rgba(59, 130, 246, 0.1); }
+        .glow-yellow { border-left: 4px solid #eab308; box-shadow: -5px 0 20px rgba(234, 179, 8, 0.1); }
+        .glow-green { border-right: 4px solid #22c55e; box-shadow: 5px 0 20px rgba(34, 197, 94, 0.1); }
+        .glow-red { border-right: 4px solid #ef4444; box-shadow: 5px 0 20px rgba(239, 68, 68, 0.1); }
+        .glow-gray { border-right: 4px solid #9ca3af; box-shadow: 5px 0 20px rgba(156, 163, 175, 0.1); }
+
+        /* Flow animations */
+        .data-flow-path {
+            stroke-dasharray: 8;
+            animation: dash 20s linear infinite;
+        }
+
+        @keyframes dash {
+            to { stroke-dashoffset: -1000; }
+        }
+
+        .fusion-core {
+            background: linear-gradient(135deg, rgba(8, 145, 178, 0.2), rgba(124, 58, 237, 0.2));
+            border: 2px solid rgba(56, 189, 248, 0.6);
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.2), inset 0 0 20px rgba(124, 58, 237, 0.3);
+            animation: core-pulse 3s infinite alternate;
+        }
+
+        @keyframes core-pulse {
+            0% { box-shadow: 0 0 40px rgba(56, 189, 248, 0.2), inset 0 0 20px rgba(124, 58, 237, 0.3); border-color: rgba(56, 189, 248, 0.5); }
+            100% { box-shadow: 0 0 60px rgba(56, 189, 248, 0.4), inset 0 0 40px rgba(124, 58, 237, 0.5); border-color: rgba(56, 189, 248, 0.9); }
+        }
+
+        .trust-score-bar {
+            background: linear-gradient(90deg, #ef4444 0%, #eab308 35%, #22c55e 100%);
+            border-radius: 1rem;
+        }
+
+        .data-badge {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen py-16 px-4">
+
+    <div class="max-w-7xl mx-auto">
+        
+        <!-- Header -->
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight flex justify-center items-center gap-3">
+                <i data-lucide="cpu" class="text-blue-400 w-10 h-10"></i>
+                Multi-Signal Trust Fusion (<span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">MSTF</span>) Pipeline
+            </h2>
+            <p class="text-slate-400 max-w-2xl mx-auto text-lg">
+                Real-time systemic inference architecture combining edge hardware telemetry and macro environmental data.
+            </p>
+        </div>
+
+        <div class="relative w-full max-w-6xl mx-auto min-h-[600px] flex flex-col md:flex-row items-center justify-between gap-6 md:gap-0">
+            
+            <!-- SVG Connecting Lines (Visible on Desktop) -->
+            <svg class="hidden md:block absolute inset-0 w-full h-full z-0 pointer-events-none" preserveAspectRatio="none">
+                <!-- Left Side Flows -->
+                <path d="M 330 120 C 450 120, 480 300, 600 300" fill="none" stroke="rgba(168, 85, 247, 0.4)" stroke-width="2" class="data-flow-path" />
+                <path d="M 330 300 C 450 300, 480 300, 600 300" fill="none" stroke="rgba(59, 130, 246, 0.4)" stroke-width="2" class="data-flow-path" />
+                <path d="M 330 480 C 450 480, 480 300, 600 300" fill="none" stroke="rgba(234, 179, 8, 0.4)" stroke-width="2" class="data-flow-path" />
+                
+                <!-- Right Side Flows -->
+                <path d="M 830 120 C 700 120, 650 300, 600 300" fill="none" stroke="rgba(34, 197, 94, 0.4)" stroke-width="2" class="data-flow-path" />
+                <path d="M 830 300 C 700 300, 650 300, 600 300" fill="none" stroke="rgba(239, 68, 68, 0.4)" stroke-width="2" class="data-flow-path" />
+                <path d="M 830 480 C 700 480, 650 300, 600 300" fill="none" stroke="rgba(156, 163, 175, 0.4)" stroke-width="2" class="data-flow-path" />
+
+                <!-- Vertical Flow to trust score -->
+                <path d="M 600 370 L 600 550" fill="none" stroke="rgba(56, 189, 248, 0.6)" stroke-width="3" class="data-flow-path" />
+            </svg>
+
+            <!-- LEFT COLUMN: DEVICE SIGNALS -->
+            <div class="w-full md:w-[330px] flex flex-col gap-6 relative z-10 space-y-6">
+                <!-- Layer 1 -->
+                <div class="sys-card glow-purple p-5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-white flex items-center gap-2"><i data-lucide="smartphone" class="w-4 h-4 text-purple-400"></i> Hardware SDK</h4>
+                        <span class="text-[10px] uppercase font-mono text-purple-400 border border-purple-500/30 px-2 py-0.5 rounded">Layer 1</span>
+                    </div>
+                    <p class="text-xs text-slate-400">IMU Accelerometer • Barometer • Battery</p>
+                    <div class="data-badge text-[10px] font-mono p-1 rounded text-purple-300 mt-1 truncate">{"physical_plausibility": 0.92}</div>
+                </div>
+
+                <!-- Layer 2 -->
+                <div class="sys-card glow-blue p-5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-white flex items-center gap-2"><i data-lucide="wifi" class="w-4 h-4 text-blue-400"></i> Triangulation</h4>
+                        <span class="text-[10px] uppercase font-mono text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded">Layer 2</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Cell Towers • WiFi BSSID • IP Check</p>
+                    <div class="data-badge text-[10px] font-mono p-1 rounded text-blue-300 mt-1 truncate">{"network_mismatch": false}</div>
+                </div>
+
+                <!-- Layer 3 -->
+                <div class="sys-card glow-yellow p-5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-white flex items-center gap-2"><i data-lucide="fingerprint" class="w-4 h-4 text-yellow-400"></i> Edge LSTM</h4>
+                        <span class="text-[10px] uppercase font-mono text-yellow-400 border border-yellow-500/30 px-2 py-0.5 rounded">Layer 3</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Touch Velocity • App Switches • Stress</p>
+                    <div class="data-badge text-[10px] font-mono p-1 rounded text-yellow-300 mt-1 truncate">{"distress_behavior_conf": 0.88}</div>
+                </div>
+            </div>
+
+            <!-- CENTRAL NODE: FUSION ENGINE -->
+            <div class="w-full md:w-[350px] flex flex-col items-center justify-center relative z-20 my-10 md:my-0">
+                <div class="fusion-core rounded-2xl p-6 text-center w-full relative">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-dark px-3 py-1 border border-blue-500/50 rounded-full text-[10px] text-blue-400 uppercase tracking-widest font-mono font-bold whitespace-nowrap">
+                        Inference Core
+                    </div>
+                    <i data-lucide="microchip" class="w-12 h-12 text-blue-300 mx-auto mb-3"></i>
+                    <h3 class="text-xl font-bold text-white">MSTF Model</h3>
+                    <p class="text-xs text-blue-200 mt-2 font-mono">XGBoost + LightGBM Ensemble</p>
+                    <div class="w-full h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent my-3"></div>
+                    <p class="text-[10px] text-slate-300 uppercase tracking-wider">Compiling 120+ Anomaly Variables</p>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: EXTERNAL SIGNALS -->
+            <div class="w-full md:w-[330px] flex flex-col gap-6 relative z-10 space-y-6 text-right">
+                <!-- Layer 4 -->
+                <div class="sys-card glow-green p-5 flex flex-col gap-2 relative">
+                    <div class="flex items-center justify-between flex-row-reverse">
+                        <h4 class="font-bold text-white flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-green-400"></i> Work History</h4>
+                        <span class="text-[10px] uppercase font-mono text-green-400 border border-green-500/30 px-2 py-0.5 rounded">Layer 4</span>
+                    </div>
+                    <p class="text-xs text-slate-400">90-Day Mobility • Familiarity Hexagons</p>
+                    <div class="data-badge text-[10px] font-mono p-1 rounded text-green-300 mt-1 text-left truncate">{"zone_history_match": true}</div>
+                </div>
+
+                <!-- Layer 5 -->
+                <div class="sys-card glow-red p-5 flex flex-col gap-2 relative">
+                    <div class="flex items-center justify-between flex-row-reverse">
+                        <h4 class="font-bold text-white flex items-center gap-2"><i data-lucide="satellite" class="w-4 h-4 text-red-400"></i> Ground Truth</h4>
+                        <span class="text-[10px] uppercase font-mono text-red-400 border border-red-500/30 px-2 py-0.5 rounded">Layer 5</span>
+                    </div>
+                    <p class="text-xs text-slate-400">IMD APIs • Radar • Flood Sensors</p>
+                    <div class="data-badge text-[10px] font-mono p-1 rounded text-red-300 mt-1 text-left truncate">{"weather_event_active": 1}</div>
+                </div>
+
+                <!-- Layer 6 -->
+                <div class="sys-card glow-gray p-5 flex flex-col gap-2 relative">
+                    <div class="flex items-center justify-between flex-row-reverse">
+                        <h4 class="font-bold text-white flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-gray-400"></i> Peer Cluster</h4>
+                        <span class="text-[10px] uppercase font-mono text-gray-400 border border-gray-500/30 px-2 py-0.5 rounded">Layer 6</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Radius Density • Mass Claim Sync</p>
+                    <div class="data-badge text-[10px] font-mono p-1 rounded text-gray-300 mt-1 text-left truncate">{"syndicate_cluster_size": 2}</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TRUST SCORE OUTPUT -->
+        <div class="w-full max-w-3xl mx-auto mt-16 md:mt-8 relative z-20 sys-card p-6 border-cyan-500/30 bg-cyan-950/20 text-center">
+            <h3 class="text-sm font-bold text-cyan-300 uppercase tracking-widest mb-4">Final Output</h3>
+            
+            <div class="trust-score-bar w-full h-4 mb-2 relative">
+                <div class="absolute left-[88%] -top-3 bottom-0 flex flex-col items-center">
+                    <div class="w-6 h-6 bg-white rounded flex items-center justify-center shadow-[0_0_15px_white] z-10">
+                        <span class="text-dark font-bold text-xs">88</span>
+                    </div>
+                    <div class="w-0.5 h-10 bg-white"></div>
+                </div>
+            </div>
+
+            <div class="flex justify-between text-xs font-mono font-medium opacity-70">
+                <span class="text-red-400">0 - FRAUD</span>
+                <span class="text-yellow-400">35 - REVIEW</span>
+                <span class="text-green-400">65 - APPROVE</span>
+                <span class="text-green-500">100 - GENUINE</span>
+            </div>
+
+            <div class="mt-4 p-2 bg-green-500/10 border border-green-500/30 rounded inline-block">
+                <span class="text-green-400 font-bold ml-1 text-sm tracking-wide">RESULT: AUTO-APPROVE (INITIATING PAYOUT)</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Init Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

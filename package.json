@@ -1,0 +1,31 @@
+{
+  "name": "gigshield",
+  "version": "1.0.0",
+  "description": "GigShield: Automated Mutual Protection for Gig Workers",
+  "main": "index.js",
+  "scripts": {
+    "dev:backend": "cd backend && set OPENBLAS_NUM_THREADS=1 && python main.py",
+    "dev:frontend": "cd frontend-web && npm run dev -- --port 5173",
+    "dev": "concurrently -n \"BACKEND,FRONTEND\" -c \"blue,green\" \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "docker": "docker-compose up --build",
+    "docker:down": "docker-compose down",
+    "test": "python run_tests.py",
+    "install:all": "npm install && cd frontend-web && npm install && cd ../backend && pip install -r requirements.txt",
+    "build": "cd frontend-web && npm run build"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "wait-on": "^7.2.0"
+  },
+  "keywords": [
+    "fintech",
+    "gig-economy",
+    "social-security",
+    "insurance",
+    "python",
+    "react",
+    "docker"
+  ],
+  "author": "Antigravity AI",
+  "license": "ISC"
+}

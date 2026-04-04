@@ -1,0 +1,7 @@
+{
+  "tests": [
+    "Legitimate: 200 - {\"status\": \"APPROVED\", \"payout\": 25.0, \"confidence\": 0.96}",
+    "SpoofedGPS: 200 - {\"status\": \"DENIED\", \"reason\": \"High fraud probability\", \"confidence\": 0.5125000000000001}",
+    "Borderline: 200 - {\"status\": \"QUICK_VERIFY\", \"confidence\": 0.9, \"challenge\": {\"challenge_type\": \"photo\", \"required\": true}}"
+  ]
+}
