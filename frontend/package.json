@@ -1,48 +1,32 @@
 {
-  "name": "gigshield-frontend",
-  "version": "1.0.0",
-  "description": "GigShield Mobile App - Fraud Detection for Gig Workers",
+  "name": "frontend-web",
+  "private": true,
+  "version": "0.0.0",
   "type": "module",
-  "main": "app.js",
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "dev": "expo start --tunnel"
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@expo/metro-runtime": "~3.1.3",
-    "@react-native-async-storage/async-storage": "latest",
-    "@react-native-community/geolocation": "latest",
-    "@react-native-community/netinfo": "latest",
-    "buffer": "^6.0.3",
-    "expo": "^50.0.0",
-    "expo-location": "latest",
-    "expo-network": "latest",
-    "expo-sensors": "latest",
-    "react": "^18.2.0",
-    "react-dom": "18.2.0",
-    "react-native": "^0.74.0",
-    "react-native-permissions": "latest",
-    "react-native-sensors": "latest",
-    "react-native-web": "~0.19.6"
+    "firebase": "^12.12.0",
+    "lucide-react": "^1.7.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
   },
   "devDependencies": {
-    "@babel/core": "^7.23.0",
-    "@types/react": "^18.2.0",
-    "@types/react-native": "^0.72.0"
-  },
-  "expo": {
-    "plugins": [
-      [
-        "expo-location",
-        {}
-      ],
-      [
-        "expo-sensors",
-        {}
-      ]
-    ]
+    "@eslint/js": "^9.39.4",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "autoprefixer": "^10.4.27",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.4.0",
+    "postcss": "^8.5.8",
+    "tailwindcss": "^4.2.2",
+    "vite": "^8.0.1"
   }
 }

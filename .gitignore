@@ -2,3 +2,18 @@ node_modules
 .venv/
 __pycache__
 *.pyc
+
+# Environment variables (never commit credentials)
+.env
+.env.local
+.env.*.local
+
+# Firebase configuration (never commit)
+frontend-web/.env
+
+# IDE and OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store

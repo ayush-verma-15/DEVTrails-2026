@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Shield, Zap, MapPin, Brain, WifiOff, IndianRupee, BarChart3, ChevronRight, Play, CheckCircle, Smartphone, Briefcase } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Shield, Zap, MapPin, Brain, WifiOff, IndianRupee, BarChart3, ChevronRight, Play, CheckCircle, Smartphone, Briefcase, User } from 'lucide-react';
 import './App.css';
 import LiveDemo from './LiveDemo';
 import AuthModal from './AuthModal';
@@ -11,6 +11,9 @@ import PayoutTimelineModal from './PayoutTimelineModal';
 import GeofenceMapModal from './GeofenceMapModal';
 import OfflineProtocolModal from './OfflineProtocolModal';
 import TrustAuditModal from './TrustAuditModal';
+import UserProfileModal from './UserProfileModal';
+import { auth } from './firebaseConfig';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 
 function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -23,10 +26,23 @@ function App() {
   const [offlineModalOpen, setOfflineModalOpen] = useState(false);
   const [trustModalOpen, setTrustModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
+  const [user, setUser] = useState(null);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const openAuth = (mode) => {
     setAuthMode(mode);
     setAuthModalOpen(true);
+  };
+
+  const handleLogout = () => {
+    signOut(auth);
   };
 
   return (
@@ -38,8 +54,23 @@ function App() {
             <span>Gig<span className="text-gradient">Shield</span></span>
           </div>
           <div>
-            <button className="btn btn-secondary" style={{ marginRight: '1rem' }} onClick={() => openAuth('login')}>Login</button>
-            <button className="btn btn-primary" onClick={() => openAuth('join')}>Join Platform</button>
+            {!user ? (
+              <>
+                <button className="btn btn-secondary" style={{ marginRight: '1rem' }} onClick={() => openAuth('login')}>Login</button>
+                <button className="btn btn-primary" onClick={() => openAuth('join')}>Join Platform</button>
+              </>
+            ) : (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div 
+                  onClick={() => setProfileModalOpen(true)}
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', background: 'rgba(255,255,255,0.1)', padding: '6px 12px', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.2)' }}
+                >
+                  <User size={18} />
+                  <span>{user.email?.split('@')[0] || 'Profile'}</span>
+                </div>
+                <button className="btn btn-secondary" onClick={handleLogout}>Logout</button>
+              </div>
+            )}
           </div>
         </div>
       </nav>
@@ -496,6 +527,7 @@ function App() {
       <GeofenceMapModal isOpen={geofenceModalOpen} onClose={() => setGeofenceModalOpen(false)} />
       <OfflineProtocolModal isOpen={offlineModalOpen} onClose={() => setOfflineModalOpen(false)} />
       <TrustAuditModal isOpen={trustModalOpen} onClose={() => setTrustModalOpen(false)} />
+      {user && <UserProfileModal isOpen={profileModalOpen} onClose={() => setProfileModalOpen(false)} userType="worker" />}
 
       <footer>
         <div className="container">
