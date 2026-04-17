@@ -10,7 +10,7 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/app
-      - ./ml-models:/app/models  # Map to /app/models for main.py loading
+      - ./backend/ml-models:/app/models  # Map to /app/models for main.py loading
     depends_on:
       - redis
       - kafka
@@ -22,7 +22,7 @@ services:
   # React Frontend (Vite)
   frontend:
     build:
-      context: ./frontend-web
+      context: ./frontend
       dockerfile: Dockerfile
     ports:
       - "80:80"

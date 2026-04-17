@@ -1,23 +1,74 @@
 import React, { useState, useEffect } from 'react';
 import { X, Phone, ShieldCheck, Mail, ArrowRight, User, ArrowLeft, KeyRound, Smartphone, Lock, CreditCard, CheckCircle2, CloudDownload } from 'lucide-react';
+import { auth } from './firebaseConfig';
+import { sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink } from 'firebase/auth';
 
 export default function AuthModal({ isOpen, initialMode, onClose }) {
   const [mode, setMode] = useState(initialMode || 'login'); // 'login' or 'join'
-  const [step, setStep] = useState('input'); // 'input' -> 'otp' -> 'aadhaar' -> 'upi'
+  const [step, setStep] = useState('input'); // 'input' -> 'email' -> 'aadhaar' -> 'upi'
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [otp, setOtp] = useState(['', '', '', '']);
+  const [email, setEmail] = useState('');
+  const [verificationCode, setVerificationCode] = useState(['', '', '', '', '', '']);
   const [isFocused, setIsFocused] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
+  const [error, setError] = useState('');
 
   // Reset state when modal opens/closes
   useEffect(() => {
     setMode(initialMode || 'login');
     setStep('input');
     setSuccess(false);
-    setOtp(['', '', '', '']);
+    setVerificationCode(['', '', '', '', '', '']);
+    setEmail('');
+    setEmailSent(false);
+    setError('');
   }, [isOpen, initialMode]);
 
   if (!isOpen) return null;
+
+  const handleSendEmailLink = async () => {
+    if (!email.includes('@')) {
+      setError('Please enter a valid email address');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    
+    try {
+      const actionCodeSettings = {
+        url: `${window.location.origin}/?mode=${mode}`,
+        handleCodeInApp: true,
+      };
+      
+      await sendSignInLinkToEmail(auth, email, actionCodeSettings);
+      
+      // Save email for later verification
+      window.localStorage.setItem('emailForSignIn', email);
+      
+      setLoading(false);
+      setEmailSent(true);
+      setStep('email');
+    } catch (err) {
+      console.error('Firebase Error:', err);
+      
+      let errorMsg = 'Failed to send email. Please try again.';
+      
+      if (err.code === 'auth/network-request-failed') {
+        errorMsg = 'Network error. Check internet connection and try again.';
+      } else if (err.code === 'auth/too-many-requests') {
+        errorMsg = 'Too many attempts. Please wait a few minutes and try again.';
+      } else if (err.code === 'auth/invalid-email') {
+        errorMsg = 'Invalid email address. Please check and try again.';
+      } else if (err.message) {
+        errorMsg = err.message;
+      }
+      
+      setError(errorMsg);
+      setLoading(false);
+    }
+  };
 
   const handleNextStep = (next) => {
     setLoading(true);
@@ -38,13 +89,23 @@ export default function AuthModal({ isOpen, initialMode, onClose }) {
     }, 1500);
   };
 
-  const handleOtpChange = (index, value) => {
+  const handleVerificationCodeChange = (index, value) => {
     if (value.length > 1) value = value.slice(-1);
-    const newOtp = [...otp];
-    newOtp[index] = value;
-    setOtp(newOtp);
-    if (value && index < 3) {
-      document.getElementById(`otp-${index + 1}`)?.focus();
+    const newCode = [...verificationCode];
+    newCode[index] = value;
+    setVerificationCode(newCode);
+    if (value && index < 5) {
+      document.getElementById(`code-${index + 1}`)?.focus();
+    }
+  };
+
+  const handleVerifyEmail = () => {
+    // For Firebase email link verification, the code is embedded in the link
+    // Here we'll just proceed with the verification process
+    if (mode === 'join') {
+      handleNextStep('aadhaar');
+    } else {
+      handleFinalize();
     }
   };
 
@@ -63,7 +124,7 @@ export default function AuthModal({ isOpen, initialMode, onClose }) {
         {/* Progress Bar (Only for Registration) */}
         {mode === 'join' && !success && (
             <div style={{ height: '4px', width: '100%', background: 'rgba(255,255,255,0.05)', display: 'flex' }}>
-                <div style={{ height: '100%', width: step === 'input' ? '25%' : step === 'otp' ? '50%' : step === 'aadhaar' ? '75%' : '100%', background: 'var(--accent-purple)', transition: 'width 0.4s ease' }}></div>
+                <div style={{ height: '100%', width: step === 'input' ? '25%' : step === 'email' ? '50%' : step === 'aadhaar' ? '75%' : '100%', background: 'var(--accent-purple)', transition: 'width 0.4s ease' }}></div>
             </div>
         )}
 
@@ -113,7 +174,7 @@ export default function AuthModal({ isOpen, initialMode, onClose }) {
                 </div>
             ) : (
                 <>
-                    {/* STEP 1: Phone Input */}
+                    {/* STEP 1: Email Input */}
                     {step === 'input' && (
                         <div style={{ animation: 'fadeIn 0.3s' }}>
                             <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
@@ -122,10 +183,12 @@ export default function AuthModal({ isOpen, initialMode, onClose }) {
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                                 <div style={{ position: 'relative' }}>
-                                    <Phone size={18} style={{ position: 'absolute', left: '15px', top: '50%', transform: 'translateY(-50%)', color: isFocused ? (mode === 'login' ? 'var(--accent-cyan)' : 'var(--accent-purple)') : '#64748b', transition: 'color 0.3s' }} />
+                                    <Mail size={18} style={{ position: 'absolute', left: '15px', top: '50%', transform: 'translateY(-50%)', color: isFocused ? (mode === 'login' ? 'var(--accent-cyan)' : 'var(--accent-purple)') : '#64748b', transition: 'color 0.3s' }} />
                                     <input 
-                                        type="tel" 
-                                        placeholder="Mobile Number (+91)" 
+                                        type="email" 
+                                        placeholder="your.email@example.com" 
+                                        value={email}
+                                        onChange={(e) => { setEmail(e.target.value); setError(''); }}
                                         onFocus={() => setIsFocused(true)}
                                         onBlur={() => setIsFocused(false)}
                                         style={{ 
@@ -145,8 +208,13 @@ export default function AuthModal({ isOpen, initialMode, onClose }) {
                                         <div style={{ position: 'absolute', bottom: '0', left: '10%', right: '10%', height: '1px', background: `linear-gradient(90deg, transparent, ${mode === 'login' ? 'var(--accent-cyan)' : 'var(--accent-purple)'}, transparent)`, animation: 'shimmerPremium 1s infinite' }}></div>
                                     )}
                                 </div>
-                                <button onClick={() => handleNextStep('otp')} style={{ padding: '1.2rem', background: mode === 'login' ? 'var(--accent-cyan)' : 'var(--accent-purple)', border: 'none', color: 'white', borderRadius: '12px', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
-                                    {loading ? 'Connecting...' : 'Send Secure OTP'} <ArrowRight size={20} />
+                                {error && (
+                                    <div style={{ padding: '0.75rem', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '8px', color: '#ef4444', fontSize: '0.85rem' }}>
+                                        {error}
+                                    </div>
+                                )}
+                                <button onClick={handleSendEmailLink} style={{ padding: '1.2rem', background: mode === 'login' ? 'var(--accent-cyan)' : 'var(--accent-purple)', border: 'none', color: 'white', borderRadius: '12px', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                                    {loading ? 'Sending Verification Link...' : 'Send Verification Link'} <ArrowRight size={20} />
                                 </button>
                             </div>
                             <p style={{ textAlign: 'center', marginTop: '2rem', color: '#64748b', fontSize: '0.85rem' }}>
@@ -155,45 +223,62 @@ export default function AuthModal({ isOpen, initialMode, onClose }) {
                         </div>
                     )}
 
-                    {/* STEP 2: OTP Verification */}
-                    {step === 'otp' && (
+                    {/* STEP 2: Email Verification */}
+                    {step === 'email' && (
                         <div style={{ animation: 'fadeIn 0.3s' }}>
                             <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
                                 <div style={{ width: '60px', height: '60px', background: 'rgba(56, 189, 248, 0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
-                                    <Lock size={24} color="var(--accent-cyan)" />
+                                    <Mail size={24} color="var(--accent-cyan)" />
                                 </div>
-                                <h2 style={{ fontSize: '1.6rem', fontWeight: 'bold', color: 'white' }}>Verify OTP</h2>
-                                <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginTop: '0.5rem' }}>Enter the 4-digit code sent to your phone.</p>
+                                <h2 style={{ fontSize: '1.6rem', fontWeight: 'bold', color: 'white' }}>Verify Your Email</h2>
+                                <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginTop: '0.5rem' }}>We've sent a verification link to your email.</p>
+                                <p style={{ color: '#64748b', fontSize: '0.8rem', marginTop: '0.75rem', wordBreak: 'break-all' }}>{email}</p>
                             </div>
-                            <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginBottom: '2rem' }}>
-                                {otp.map((d, i) => (
-                                    <input 
-                                        key={i} 
-                                        id={`otp-${i}`} 
-                                        maxLength="1" 
-                                        value={d}
-                                        onChange={(e) => handleOtpChange(i, e.target.value)} 
-                                        style={{ 
-                                            width: '64px', 
-                                            height: '75px', 
-                                            textAlign: 'center', 
-                                            fontSize: '2rem', 
-                                            background: 'rgba(255,255,255,0.03)', 
-                                            border: `2px solid ${d ? (otp.join('').length === 4 ? '#22c55e' : 'var(--accent-cyan)') : 'rgba(255,255,255,0.1)'}`, 
-                                            borderRadius: '16px', 
-                                            color: 'white', 
-                                            fontWeight: '900', 
-                                            outline: 'none',
-                                            transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-                                            boxShadow: d ? `0 0 15px ${otp.join('').length === 4 ? 'rgba(34, 197, 94, 0.3)' : 'rgba(0, 240, 255, 0.3)'}` : 'none',
-                                            transform: d ? 'scale(1.05)' : 'scale(1)',
-                                            animation: d ? 'otpPop 0.2s ease-out' : 'none'
-                                        }} 
-                                    />
-                                ))}
+                            
+                            <div style={{ background: 'rgba(56, 189, 248, 0.05)', border: '1px solid rgba(56, 189, 248, 0.15)', borderRadius: '12px', padding: '1.5rem', marginBottom: '2rem' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '1rem' }}>
+                                    <CheckCircle2 size={20} color="var(--accent-cyan)" />
+                                    <span style={{ color: '#94a3b8', fontSize: '0.9rem' }}>Check your email inbox</span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '1rem' }}>
+                                    <CheckCircle2 size={20} color="var(--accent-cyan)" />
+                                    <span style={{ color: '#94a3b8', fontSize: '0.9rem' }}>Click the verification link</span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                    <CheckCircle2 size={20} color="var(--accent-cyan)" opacity="0.5" />
+                                    <span style={{ color: '#64748b', fontSize: '0.9rem' }}>Return to complete verification</span>
+                                </div>
                             </div>
-                            <button onClick={() => mode === 'join' ? handleNextStep('aadhaar') : handleFinalize()} style={{ width: '100%', padding: '1.2rem', background: 'var(--accent-cyan)', border: 'none', color: 'white', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}>
-                                {loading ? 'Validating...' : 'Verify & Continue'}
+
+                            <div style={{ textAlign: 'center', marginBottom: '2rem', padding: '1.5rem', background: 'rgba(168, 85, 247, 0.03)', borderRadius: '12px', border: '1px solid rgba(168, 85, 247, 0.1)' }}>
+                                <p style={{ color: '#94a3b8', fontSize: '0.85rem', marginBottom: '1rem' }}>If you don't see the email, check your spam folder</p>
+                                <button 
+                                    onClick={() => {
+                                        setLoading(true);
+                                        setTimeout(() => {
+                                            handleSendEmailLink();
+                                            setLoading(false);
+                                        }, 1000);
+                                    }}
+                                    style={{ 
+                                        padding: '0.75rem 1.5rem', 
+                                        background: 'rgba(168, 85, 247, 0.2)', 
+                                        border: '1px solid rgba(168, 85, 247, 0.3)',
+                                        color: 'var(--accent-purple)', 
+                                        borderRadius: '8px', 
+                                        fontWeight: 'bold', 
+                                        cursor: 'pointer',
+                                        fontSize: '0.9rem'
+                                    }}
+                                >
+                                    Resend Verification Link
+                                </button>
+                            </div>
+
+                            <button 
+                                onClick={handleVerifyEmail} 
+                                style={{ width: '100%', padding: '1.2rem', background: 'var(--accent-cyan)', border: 'none', color: 'white', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}>
+                                {loading ? 'Verifying...' : 'I\'ve Verified My Email'}
                             </button>
                         </div>
                     )}

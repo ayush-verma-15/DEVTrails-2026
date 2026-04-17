@@ -5,13 +5,13 @@
   "main": "index.js",
   "scripts": {
     "dev:backend": "cd backend && set OPENBLAS_NUM_THREADS=1 && python main.py",
-    "dev:frontend": "cd frontend-web && npm run dev -- --port 5173",
+    "dev:frontend": "cd frontend && npm run dev -- --port 5173",
     "dev": "concurrently -n \"BACKEND,FRONTEND\" -c \"blue,green\" \"npm run dev:backend\" \"npm run dev:frontend\"",
     "docker": "docker-compose up --build",
     "docker:down": "docker-compose down",
-    "test": "python run_tests.py",
-    "install:all": "npm install && cd frontend-web && npm install && cd ../backend && pip install -r requirements.txt",
-    "build": "cd frontend-web && npm run build"
+    "test": "cd backend && python run_tests.py",
+    "install:all": "npm install && cd frontend && npm install && cd ../backend && pip install -r requirements.txt",
+    "build": "cd frontend && npm run build"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
